@@ -1196,26 +1196,41 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-.result.podium-champion,
-.result.podium-runner-up,
-.result.podium-third {
+.result.is-best-rank {
   width: fit-content;
   padding: 0.08rem 0.4rem;
-  border: 1px solid currentColor;
   border-radius: 999px;
+  background: var(--best-rank-background);
   font-weight: 700;
 }
 
-.result.podium-champion {
-  background: #fff0e5;
+.result.medal-gold.is-best-rank {
+  --best-rank-background: #fff8dc;
 }
 
-.result.podium-runner-up {
-  background: #fcecf3;
+.result.medal-silver.is-best-rank {
+  --best-rank-background: #f1f4f5;
 }
 
-.result.podium-third {
-  background: #e8f7f8;
+.result.medal-bronze.is-best-rank {
+  --best-rank-background: #f8ede7;
+}
+
+.result.podium-champion.is-best-rank {
+  --best-rank-background: #fff0e5;
+}
+
+.result.podium-runner-up.is-best-rank {
+  --best-rank-background: #fcecf3;
+}
+
+.result.podium-third.is-best-rank {
+  --best-rank-background: #e8f7f8;
+}
+
+.result.is-best-rank .result-rank {
+  color: inherit;
+  opacity: 0.72;
 }
 
 .first-blood-balloon {

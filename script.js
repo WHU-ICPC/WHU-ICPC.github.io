@@ -485,9 +485,52 @@ function firstBloodElement(firstBlood) {
   return balloon;
 }
 
-function resultElement(record, includeRank = true) {
+function teamRecordGroupKey(record) {
+  return JSON.stringify([
+    record.season,
+    record.team,
+    [...record.members].sort(collator.compare),
+  ]);
+}
+
+function bestRankAwardPriority(record) {
+  return STATISTIC_ORDER.length - STATISTIC_ORDER.indexOf(record.podium || record.award);
+}
+
+function isBetterBestRankRecord(candidate, current) {
+  if (!current) return true;
+  if (candidate.rank !== current.rank) return candidate.rank < current.rank;
+  return bestRankAwardPriority(candidate) > bestRankAwardPriority(current);
+}
+
+function bestRankRecord(items) {
+  let bestRecord = null;
+  for (const record of items) {
+    if (contestType(record.contest) === "women" || !Number.isInteger(record.rank)) continue;
+    if (isBetterBestRankRecord(record, bestRecord)) bestRecord = record;
+  }
+  return bestRecord;
+}
+
+function teamBestRankRecords(items) {
+  const bestRecords = new Map();
+  for (const record of items) {
+    if (contestType(record.contest) === "women" || !Number.isInteger(record.rank)) continue;
+    const key = teamRecordGroupKey(record);
+    if (isBetterBestRankRecord(record, bestRecords.get(key))) bestRecords.set(key, record);
+  }
+  return new Set(bestRecords.values());
+}
+
+function resultElement(
+  record,
+  includeRank = true,
+  highlightBestRank = false,
+  highlightDescription = "最佳排名",
+) {
   const label = resultLabel(record);
   const result = createElement("span", `result ${MEDAL_CLASS[record.podium || record.award]}`);
+  if (highlightBestRank) result.classList.add("is-best-rank");
   result.append(document.createTextNode(label));
   if (includeRank && record.rank !== null) {
     result.append(createElement("span", "result-rank", ` · ${record.rank}`));
@@ -495,7 +538,8 @@ function resultElement(record, includeRank = true) {
   for (const firstBlood of firstBloodIndex.get(recordKey(record)) || []) {
     result.append(firstBloodElement(firstBlood));
   }
-  result.title = record.rank === null ? label : `${label}，第 ${record.rank} 名`;
+  const title = record.rank === null ? label : `${label}，第 ${record.rank} 名`;
+  result.title = highlightBestRank ? `${title}，${highlightDescription}` : title;
   return result;
 }
 
@@ -598,6 +642,7 @@ function playerHistoryTable(honors, name) {
       collator.compare(left.contest, right.contest) ||
       (left.rank ?? Number.POSITIVE_INFINITY) - (right.rank ?? Number.POSITIVE_INFINITY),
   );
+  const bestRecord = bestRankRecord(sortedHonors);
   for (const honor of sortedHonors) {
     const row = document.createElement("tr");
     row.append(
@@ -606,7 +651,14 @@ function playerHistoryTable(honors, name) {
       createElement("td", "", honor.contest),
     );
     const result = document.createElement("td");
-    result.append(resultElement(honor));
+    result.append(
+      resultElement(
+        honor,
+        true,
+        honor === bestRecord,
+        "该选手在区域赛/决赛中的最佳排名",
+      ),
+    );
     row.append(result);
     body.append(row);
   }
@@ -684,6 +736,7 @@ function renderPlayers() {
 function seasonTable(seasonRecords, season) {
   const contests = [...new Set(seasonRecords.map((record) => record.contest))];
   const wfTeams = new Set(seasonWfTeams(season, seasonRecords));
+  const bestRankRecords = teamBestRankRecords(seasonRecords);
   const teams = new Map();
 
   for (const record of seasonRecords) {
@@ -745,7 +798,14 @@ function seasonTable(seasonRecords, season) {
     for (const contest of contests) {
       const cell = createElement("td", "result-cell");
       for (const record of team.results.get(contest) || []) {
-        cell.append(resultElement(record));
+        cell.append(
+          resultElement(
+            record,
+            true,
+            bestRankRecords.has(record),
+            "队伍在区域赛/决赛中的最佳排名",
+          ),
+        );
       }
       row.append(cell);
     }
@@ -820,6 +880,7 @@ function showPerson(name) {
   const honors = filteredRecords()
     .filter((record) => record.members.includes(name))
     .sort((left, right) => seasonStart(right.season) - seasonStart(left.season));
+  const bestRecord = bestRankRecord(honors);
 
   personName.textContent = name;
   const counts = countMedals(honors);
@@ -836,7 +897,14 @@ function showPerson(name) {
       createElement("td", "", honor.contest),
     );
     const result = document.createElement("td");
-    result.append(resultElement(honor));
+    result.append(
+      resultElement(
+        honor,
+        true,
+        honor === bestRecord,
+        "该选手在区域赛/决赛中的最佳排名",
+      ),
+    );
     row.append(result);
     personRecordsBody.append(row);
   }
@@ -845,13 +913,15 @@ function showPerson(name) {
 }
 
 function showContest(contest) {
-  const honors = filteredRecords()
+  const visibleRecords = filteredRecords();
+  const honors = visibleRecords
     .filter((record) => record.contest === contest)
     .sort(
       (left, right) =>
         seasonStart(right.season) - seasonStart(left.season) ||
         collator.compare(left.team, right.team),
     );
+  const bestRecord = bestRankRecord(honors);
 
   contestName.textContent = contest;
   contestRecordsBody.replaceChildren();
@@ -863,7 +933,9 @@ function showContest(contest) {
       createElement("td", "", honor.team),
     );
     const award = createElement("td");
-    award.append(resultElement(honor));
+    award.append(
+      resultElement(honor, true, honor === bestRecord, "该赛站的最佳排名"),
+    );
     row.append(award);
     contestRecordsBody.append(row);
   }
