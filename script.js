@@ -684,7 +684,7 @@ function playerHistoryTable(honors, name) {
         honor,
         true,
         honor === bestRecord,
-        "该选手在区域赛/决赛中的最佳排名",
+        "该选手的最佳排名",
       ),
     );
     row.append(result);
@@ -832,7 +832,7 @@ function seasonTable(seasonRecords, season) {
             record,
             true,
             bestRankRecords.has(record),
-            "队伍在区域赛/决赛中的最佳排名",
+            "队伍的最佳排名",
           ),
         );
       }
@@ -933,7 +933,7 @@ function showPerson(name) {
         honor,
         true,
         honor === bestRecord,
-        "该选手在区域赛/决赛中的最佳排名",
+        "该选手的最佳排名",
       ),
     );
     row.append(result);
