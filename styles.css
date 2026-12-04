@@ -1263,6 +1263,19 @@ main {
   transform: translateX(-50%);
 }
 
+.first-blood-count {
+  grid-template-columns: 1.12rem 2ch;
+  align-items: center;
+  color: #c62828;
+}
+
+.medal-count.first-blood-count > .first-blood-count-balloon {
+  --balloon-color: #e53935;
+  --balloon-text: #fff;
+  margin-right: 0;
+  font-size: 0.75rem;
+}
+
 .result-rank {
   color: var(--muted);
   font-weight: 400;

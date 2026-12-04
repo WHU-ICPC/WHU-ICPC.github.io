@@ -445,6 +445,29 @@ function medalCountElement(award, count) {
   return item;
 }
 
+function countFirstBloods(items) {
+  const countedRecords = new Set();
+  let count = 0;
+  for (const record of items) {
+    const key = recordKey(record);
+    if (countedRecords.has(key)) continue;
+    countedRecords.add(key);
+    count += firstBloodIndex.get(key)?.length || 0;
+  }
+  return count;
+}
+
+function firstBloodCountElement(items) {
+  const count = countFirstBloods(items);
+  const item = createElement("span", "medal-count first-blood-count");
+  const balloon = createElement("span", "first-blood-balloon first-blood-count-balloon", "?");
+  balloon.setAttribute("aria-hidden", "true");
+  item.append(balloon, createElement("strong", "", count));
+  item.title = `一血 ${count}`;
+  item.setAttribute("aria-label", `一血 ${count}`);
+  return item;
+}
+
 function personHasWfQualification(honors) {
   return honors.some(
     (honor) =>
@@ -695,6 +718,7 @@ function renderPlayer(player) {
   for (const award of STATISTIC_ORDER) {
     countGroup.append(medalCountElement(award, counts[award]));
   }
+  countGroup.append(firstBloodCountElement(player.records));
 
   const toggle = createElement("span", "player-toggle");
   toggle.setAttribute("aria-hidden", "true");
@@ -838,6 +862,7 @@ function renderSeason(season, seasonRecords, index) {
   for (const award of STATISTIC_ORDER) {
     countGroup.append(medalCountElement(award, counts[award]));
   }
+  countGroup.append(firstBloodCountElement(seasonRecords));
 
   const toggle = createElement("span", "season-toggle");
   toggle.setAttribute("aria-hidden", "true");
@@ -886,6 +911,7 @@ function showPerson(name) {
   const counts = countMedals(honors);
   const summaryItems = STATISTIC_ORDER.map((award) => medalCountElement(award, counts[award]));
   if (personHasWfQualification(honors)) summaryItems.unshift(wfBadge("wf-person-badge"));
+  summaryItems.push(firstBloodCountElement(honors));
   personSummary.replaceChildren(...summaryItems);
   personRecordsBody.replaceChildren();
 
