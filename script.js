@@ -608,6 +608,11 @@ function compareTeams(left, right) {
   const rightBestRank = teamSortRank(right);
   const medalDifference = compareTeamMedals(left, right);
 
+  if (awardSortMode === "first-blood") {
+    const firstBloodDifference = countFirstBloods(right.records) - countFirstBloods(left.records);
+    if (firstBloodDifference !== 0) return firstBloodDifference;
+  }
+
   if (awardSortMode === "rank") {
     if (leftBestRank !== rightBestRank) return leftBestRank - rightBestRank;
     if (medalDifference !== 0) return medalDifference;

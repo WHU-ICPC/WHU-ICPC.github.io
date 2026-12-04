@@ -556,8 +556,8 @@ main {
   outline-offset: 0.1rem;
 }
 
-.award-sort-tooltip {
-  width: min(32rem, calc(100vw - 3rem));
+.filter-help-tooltip.award-sort-tooltip {
+  width: min(40rem, calc(100vw - 3rem));
 }
 
 .time-decay-control {
