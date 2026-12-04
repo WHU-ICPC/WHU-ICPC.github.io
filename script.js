@@ -22,6 +22,7 @@ const playerList = document.querySelector("#player-list");
 const playerLoadingStatus = document.querySelector("#player-loading-status");
 const playerTimeDecayInput = document.querySelector("#player-time-decay");
 const playerTimeDecayValue = document.querySelector("#player-time-decay-value");
+const awardSortModeSelect = document.querySelector("#award-sort-mode");
 const personDialog = document.querySelector("#person-dialog");
 const personName = document.querySelector("#person-name");
 const personSummary = document.querySelector("#person-summary");
@@ -63,6 +64,7 @@ let seasonsRendered = false;
 let playersRendered = false;
 let playerTimeDecay = 0.8;
 let latestAwardSeasonStart = 0;
+let awardSortMode = "medals";
 
 const awardFilters = {
   source: new Set(["ICPC", "CCPC"]),
@@ -499,7 +501,7 @@ function resultElement(record, includeRank = true) {
 
 function teamScore(team) {
   const counts = countMedals(team.records);
-  return [counts.金, counts.银, counts.铜, team.records.length];
+  return [counts.金, counts.银, counts.铜];
 }
 
 function teamBestRank(team) {
@@ -509,15 +511,43 @@ function teamBestRank(team) {
   return ranks.length > 0 ? Math.min(...ranks) : Number.POSITIVE_INFINITY;
 }
 
-function compareTeams(left, right) {
+function teamSortRank(team) {
+  const regularRanks = team.records
+    .filter((record) => contestType(record.contest) !== "women")
+    .map((record) => record.rank)
+    .filter((rank) => Number.isInteger(rank));
+  if (regularRanks.length > 0) return Math.min(...regularRanks);
+
+  const womenRanks = team.records
+    .filter((record) => contestType(record.contest) === "women")
+    .map((record) => record.rank)
+    .filter((rank) => Number.isInteger(rank));
+  return womenRanks.length > 0
+    ? 1e9 + Math.min(...womenRanks)
+    : Number.POSITIVE_INFINITY;
+}
+
+function compareTeamMedals(left, right) {
   const leftScore = teamScore(left);
   const rightScore = teamScore(right);
   for (let index = 0; index < leftScore.length; index += 1) {
     if (leftScore[index] !== rightScore[index]) return rightScore[index] - leftScore[index];
   }
-  const leftBestRank = teamBestRank(left);
-  const rightBestRank = teamBestRank(right);
-  if (leftBestRank !== rightBestRank) return leftBestRank - rightBestRank;
+  return 0;
+}
+
+function compareTeams(left, right) {
+  const leftBestRank = teamSortRank(left);
+  const rightBestRank = teamSortRank(right);
+  const medalDifference = compareTeamMedals(left, right);
+
+  if (awardSortMode === "rank") {
+    if (leftBestRank !== rightBestRank) return leftBestRank - rightBestRank;
+    if (medalDifference !== 0) return medalDifference;
+  } else {
+    if (medalDifference !== 0) return medalDifference;
+    if (leftBestRank !== rightBestRank) return leftBestRank - rightBestRank;
+  }
   return collator.compare(left.team, right.team);
 }
 
@@ -880,6 +910,11 @@ playerTimeDecayInput.addEventListener("input", () => {
   playerTimeDecay = Number.parseFloat(playerTimeDecayInput.value);
   playerTimeDecayValue.value = playerTimeDecay.toFixed(2);
   renderPlayers();
+});
+
+awardSortModeSelect.addEventListener("change", () => {
+  awardSortMode = awardSortModeSelect.value;
+  renderSeasons();
 });
 
 menuToggle.addEventListener("click", () => setMenuOpen(!siteSidebar.classList.contains("is-open")));

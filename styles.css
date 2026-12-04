@@ -508,6 +508,58 @@ main {
   gap: 0.55rem;
 }
 
+.award-sort-control {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.award-sort-select-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.award-sort-select-wrap::after {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 0.12rem solid currentColor;
+  border-bottom: 0.12rem solid currentColor;
+  color: var(--muted);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.award-sort-select {
+  min-width: 7.5rem;
+  padding: 0.45rem 2rem 0.45rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  appearance: none;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.award-sort-select:hover {
+  border-color: var(--primary);
+}
+
+.award-sort-select:focus-visible {
+  border-color: var(--primary);
+  outline: 0.15rem solid rgb(64 81 181 / 22%);
+  outline-offset: 0.1rem;
+}
+
+.award-sort-tooltip {
+  width: min(32rem, calc(100vw - 3rem));
+}
+
 .time-decay-control {
   display: flex;
   gap: 0.6rem;

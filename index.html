@@ -16,8 +16,8 @@
       }
     </style>
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=25" />
-    <script src="script.js?v=17" defer></script>
+    <link rel="stylesheet" href="styles.css?v=26" />
+    <script src="script.js?v=18" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -103,6 +103,21 @@
                   <span>女生赛</span>
                   <span class="filter-switch-track" aria-hidden="true"></span>
                 </button>
+              </div>
+            </div>
+            <div class="award-filter-group" role="group" aria-labelledby="award-sort-label">
+              <span id="award-sort-label" class="award-filter-label">排序方式</span>
+              <div class="award-sort-control">
+                <span class="award-sort-select-wrap">
+                  <select id="award-sort-mode" class="award-sort-select" aria-describedby="award-sort-help-text">
+                    <option value="medals">金牌优先</option>
+                    <option value="rank">排名优先</option>
+                  </select>
+                </span>
+                <span class="filter-help-wrap">
+                  <span class="filter-help" tabindex="0" aria-label="查看排序方式说明" aria-describedby="award-sort-help-text">?</span>
+                  <span id="award-sort-help-text" class="filter-help-tooltip award-sort-tooltip" role="tooltip"><strong>金牌优先：</strong>按照 (金牌数, 银牌数, 铜牌数) 三元组从大到小排序；三者全相同时，按照区域赛/决赛中的最佳排名从小到大排序。<br /><br /><strong>排名优先：</strong>按照区域赛/决赛中的最佳排名从小到大排序；相同时，按照 (金牌数, 银牌数, 铜牌数) 三元组从大到小排序。</span>
+                </span>
               </div>
             </div>
           </div>
